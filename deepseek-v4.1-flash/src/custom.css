@@ -1,0 +1,76 @@
+:root{
+  --bg:#07111b;--panel:#0c1a26;--panel-2:#102232;--stroke:#29445a;--stroke-hi:#3e6988;
+  --text:#edf6fb;--muted:#8ea7b9;--cyan:#36d8d2;--blue:#58aaff;--violet:#a77bff;
+  --amber:#ffc066;--pink:#ff73aa;--green:#62d993;--bad:#ff8c8c;
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+.deck-shell{position:fixed;inset:0;display:flex;flex-direction:column}
+.deck-bar{min-height:42px;display:grid;grid-template-columns:minmax(200px,1fr) minmax(0,max-content) minmax(200px,1fr);align-items:center;gap:12px;padding:4px 14px;background:var(--panel);border-bottom:1px solid var(--stroke)}
+.deck-bar>:first-child{justify-self:start;display:flex;align-items:center;gap:8px}
+.deck-bar>.deck-tabs{justify-self:center;display:flex;align-items:center;gap:4px;overflow-x:auto}
+.deck-bar>:last-child{justify-self:end;display:flex;align-items:center;gap:6px}
+.deck-bar button,.pill-btn{font:12px/1.2 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:#0e2030;color:#a8bfd0;border:1px solid #243d52;border-radius:5px;padding:5px 10px;cursor:pointer;white-space:nowrap;transition:all .14s}
+.deck-bar [role=tab]{background:transparent;border-color:transparent}
+.deck-bar [role=tab][aria-selected=true],.pill-btn.active{color:var(--text);background:#193448;border-color:#416d8c;font-weight:600}
+.deck-bar button:hover,.pill-btn:hover{border-color:var(--cyan);color:var(--text)}
+.deck-bar button:focus-visible,.pill-btn:focus-visible{outline:2px solid var(--cyan);outline-offset:1px}
+.deck-stage{position:relative;flex:1;min-height:0}
+.deck-slide{position:absolute;inset:0;padding:6px;display:grid;place-items:center}
+.deck-slide.scroll-slide{display:block;overflow:auto;padding:20px clamp(16px,3.2vw,44px) 48px}
+.deck-slide>svg{width:100%;height:100%;display:block}
+[hidden]{display:none!important}
+.card{background:var(--panel);border:1px solid var(--stroke);border-radius:10px;padding:14px}
+.card-sub{background:var(--panel-2);border:1px solid #21394d;border-radius:8px;padding:10px 12px}
+.mono{font-family:Consolas,"SFMono-Regular","Cascadia Code",monospace;font-variant-numeric:tabular-nums}
+.kpi{font:700 22px/1.2 Consolas,monospace;color:var(--amber)}
+.kpi-sm{font:700 16px/1.2 Consolas,monospace;color:var(--cyan)}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:999px;font-size:11px;font-weight:600;border:1px solid #2f516c;background:#112638;color:#bfe3f7}
+.badge.exact{border-color:#2d6e53;background:#0e2c22;color:var(--green)}
+.badge.audited{border-color:#345e8a;background:#10273f;color:var(--blue)}
+.badge.captured{border-color:#7a5a28;background:#2b2010;color:var(--amber)}
+.badge.analytic{border-color:#5a4180;background:#201633;color:var(--violet)}
+.badge.bad{border-color:#7c3843;background:#2d1218;color:var(--bad)}
+.fo-root{width:100%;height:100%;display:flex;flex-direction:column;gap:10px;padding:14px 18px;background:var(--panel);border:1px solid var(--stroke);border-radius:12px;color:var(--text);overflow:hidden}
+.fo-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.fo-title{margin:0;font-size:21px;font-weight:800;letter-spacing:.2px}
+.fo-sub{margin:2px 0 0;font-size:12px;color:var(--muted)}
+.model-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.fact-box{background:#091622;border:1px solid #213a4e;border-radius:7px;padding:7px 10px}
+.fact-box .lbl{font-size:11px;color:var(--muted)}
+.fact-box .val{font:700 15px/1.25 Consolas,monospace;color:var(--text);margin-top:2px}
+.fact-box .hint{font-size:10.5px;color:#7fa0b5;margin-top:2px}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.btn-group{display:inline-flex;gap:4px;flex-wrap:wrap}
+.ctrl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:8px;align-items:end}
+.ctrl{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--muted)}
+.ctrl input,.ctrl select{background:#08141f;color:var(--text);border:1px solid #29465d;border-radius:5px;padding:5px 7px;font:12px/1.2 Consolas,"PingFang SC",sans-serif}
+.ctrl input:focus,.ctrl select:focus{outline:1px solid var(--cyan);border-color:var(--cyan)}
+.split-2{display:grid;grid-template-columns:360px 1fr;gap:12px;flex:1;min-height:0}
+.split-pd{display:grid;grid-template-columns:390px 1fr;gap:12px;flex:1;min-height:0}
+.scroll-y{overflow-y:auto;min-height:0;padding-right:4px}
+.tbl{width:100%;border-collapse:collapse;font-size:11.5px}
+.tbl th,.tbl td{padding:5px 8px;border-bottom:1px solid #1b3144;text-align:left;vertical-align:top}
+.tbl th{color:#9ab6c8;font-weight:600;background:#0a1723;position:sticky;top:0}
+.tbl tr:hover td{background:#112435}
+.num{text-align:right;font-family:Consolas,monospace;font-variant-numeric:tabular-nums}
+.op-node{cursor:pointer;transition:opacity .15s}
+.op-node.dim,.op-edge.dim{opacity:.24}
+.op-node.sel rect.node-box{stroke:#fff;stroke-width:2.4}
+.drawer-4{display:grid;grid-template-columns:1.1fr 1.1fr 1.2fr 1.5fr;gap:10px;background:#08141f;border:1px solid #28455c;border-radius:9px;padding:10px 12px}
+.drawer-4 h4{margin:0 0 4px;font-size:11.5px;color:var(--cyan);text-transform:uppercase;letter-spacing:.4px}
+.drawer-4 p,.drawer-4 div{margin:0;font-size:11.5px;line-height:1.42;color:#d6e7f2}
+.bar-track{height:10px;background:#08131d;border:1px solid #20384c;border-radius:5px;overflow:hidden;display:flex}
+dialog.modal{background:var(--panel);color:var(--text);border:1px solid var(--stroke-hi);border-radius:11px;padding:18px 20px;max-width:920px;width:92vw;max-height:84vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.65)}
+dialog.modal::backdrop{background:rgba(3,9,15,.72)}
+.link-row{display:flex;gap:10px;flex-wrap:wrap;font-size:12px}
+.link-row a{color:var(--cyan);text-decoration:none;border-bottom:1px dashed #2e6d73}
+.link-row a:hover{color:#fff}
+@media print{
+  @page{size:landscape;margin:0}
+  html,body{height:auto;overflow:visible}
+  .deck-shell{position:static;display:block}
+  .deck-bar,dialog{display:none!important}
+  .deck-stage{position:static}
+  .deck-slide,.deck-slide[hidden]{position:relative;display:block!important;width:100vw;height:100vh;padding:0;break-after:page}
+}

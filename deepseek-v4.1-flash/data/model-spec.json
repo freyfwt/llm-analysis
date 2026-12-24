@@ -1,0 +1,692 @@
+{
+  "authority": "checkpoint_exact_and_code_audited",
+  "provenance": {
+    "hfRepo": "deepseek-ai/DeepSeek-V4.1-Flash",
+    "hfRevision": "314113f8a7dadb388215396ba5fbee2c610a04d6",
+    "vllmAscendCommit": "62def3f57",
+    "vllmUpstreamCommit": "62d4bc3c7e",
+    "vllmUpstreamTag": "v0.34.0",
+    "totalSafetensorsShards": 48,
+    "totalTensors": 96085,
+    "totalPatterns": 114,
+    "exactTotalBytes": 510286023000
+  },
+  "model": {
+    "id": "deepseek_v41_flash",
+    "name": "DeepSeek-V4.1-Flash",
+    "layers": 40,
+    "dsparkLayers": 3,
+    "hiddenSize": 5120,
+    "moeIntermediateSize": 2304,
+    "numAttentionHeads": 64,
+    "numKeyValueHeads": 1,
+    "headDim": 512,
+    "qkNopeHeadDim": 448,
+    "qkRopeHeadDim": 64,
+    "qLoraRank": 1280,
+    "kvLoraRank": 512,
+    "oLoraRank": 1024,
+    "oGroups": 8,
+    "slidingWindow": 128,
+    "routedExperts": 384,
+    "sharedExperts": 1,
+    "expertsPerToken": 6,
+    "dsparkRoutedExperts": 128,
+    "dsparkExpertsPerToken": 3,
+    "dsparkBlockSize": 5,
+    "dsparkTargetLayers": [
+      37,
+      38,
+      39
+    ],
+    "dsparkMarkovRank": 256,
+    "hcMult": 4,
+    "hcSinkhornIters": 20,
+    "maxContext": 1048576,
+    "vocabSize": 129280,
+    "compressRatios": [
+      0,
+      0,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0
+    ],
+    "kvSourceLayerIds": [
+      2,
+      8,
+      14,
+      20
+    ],
+    "indexSourceLayerIds": [
+      2,
+      8,
+      14,
+      20,
+      24,
+      28,
+      32,
+      36
+    ],
+    "candidateSourceLayerId": 20,
+    "candidateTopkBlocks": 2048,
+    "candidateBlockSize": 8,
+    "indexHeads": 32,
+    "indexHeadDim": 128,
+    "indexTopk": 512,
+    "engramLayerIds": [
+      1,
+      14
+    ],
+    "engramNumEmbeddings": [
+      384006168,
+      384016682
+    ],
+    "engramTotalHeads": 24,
+    "engramHeadDim": 256,
+    "engramConcatDim": 6144,
+    "engramCompressedVocab": 99092,
+    "cedCutLayer": 20,
+    "activeParamsPrefillB": 7.86,
+    "activeParamsDecodeB": 16.15,
+    "backboneExclEngramParamsB": 551.88,
+    "engramTableParamsB": 196.61,
+    "dsparkParamsB": 14.23,
+    "visionParamsB": 0.49
+  },
+  "quantProfiles": {
+    "mxfp": {
+      "label": "Official MXFP (MXFP8 Linear + MXFP4 Routed)",
+      "routedMult": 1.0,
+      "linearMult": 1.0
+    },
+    "w4a8": {
+      "label": "Ascend W4A8 Dynamic (Atlas 800 A3)",
+      "routedMult": 0.992,
+      "linearMult": 1.02
+    },
+    "w8a8": {
+      "label": "Ascend W8A8 Dynamic (Atlas 800 A3)",
+      "routedMult": 1.92,
+      "linearMult": 1.02
+    }
+  },
+  "weightComponents": [
+    {
+      "id": "embed_head",
+      "title": "Embedding + LM Head + Final Norm",
+      "dtype": "BF16",
+      "scope": "backbone",
+      "params": 1323832320,
+      "tensors": 3,
+      "rep": 10240,
+      "tp": 2647654400,
+      "mlp": 0,
+      "expertSplit": 0,
+      "expertRep": 0,
+      "fp32Extra": 0
+    },
+    {
+      "id": "attn_csa2",
+      "title": "CSA2 Attention (40L wq/wkv/wo + Norms)",
+      "dtype": "MXFP8+BF16+F32",
+      "scope": "backbone",
+      "params": 5064901120,
+      "tensors": 560,
+      "rep": 367912960,
+      "tp": 4702218240,
+      "mlp": 0,
+      "expertSplit": 0,
+      "expertRep": 0,
+      "fp32Extra": 0
+    },
+    {
+      "id": "compressor_indexer",
+      "title": "KV Compressor (4L) + Sparse Indexer (8L)",
+      "dtype": "MXFP8+BF16",
+      "scope": "backbone",
+      "params": 61868544,
+      "tensors": 43,
+      "rep": 81835008,
+      "tp": 0,
+      "mlp": 0,
+      "expertSplit": 0,
+      "expertRep": 0,
+      "fp32Extra": 31457280
+    },
+    {
+      "id": "mhc_router",
+      "title": "Delayed mHC (40L) + FFN Norm + MoE Gate",
+      "dtype": "FP32+BF16",
+      "scope": "backbone",
+      "params": 118202480,
+      "tensors": 400,
+      "rep": 315113920,
+      "tp": 0,
+      "mlp": 0,
+      "expertSplit": 0,
+      "expertRep": 0,
+      "fp32Extra": 0
+    },
+    {
+      "id": "shared_experts",
+      "title": "Shared Experts MLP (40L × 1E)",
+      "dtype": "MXFP8+UE8M0",
+      "scope": "backbone",
+      "params": 1415577600,
+      "tensors": 240,
+      "rep": 0,
+      "tp": 0,
+      "mlp": 1416960000,
+      "expertSplit": 0,
+      "expertRep": 0,
+      "fp32Extra": 0
+    },
+    {
+      "id": "routed_experts",
+      "title": "Routed Experts (40L × 384E, Top-6)",
+      "dtype": "MXFP4+UE8M0",
+      "scope": "backbone",
+      "params": 543581798400,
+      "tensors": 92160,
+      "rep": 0,
+      "tp": 0,
+      "mlp": 0,
+      "expertSplit": 752025600,
+      "expertRep": 0,
+      "fp32Extra": 0
+    },
+    {
+      "id": "engram_proj",
+      "title": "Engram wkv + Normalized Gate (L1, L14)",
+      "dtype": "MXFP8+BF16",
+      "scope": "backbone",
+      "params": 314654720,
+      "tensors": 8,
+      "rep": 315043840,
+      "tp": 0,
+      "mlp": 0,
+      "expertSplit": 0,
+      "expertRep": 0,
+      "fp32Extra": 0
+    },
+    {
+      "id": "engram_table",
+      "title": "Engram N-Gram Hash Tables (768.02M rows)",
+      "dtype": "MXFP8+UE8M0",
+      "scope": "engram_table",
+      "params": 196613849600,
+      "tensors": 4,
+      "rep": 202758032400,
+      "tp": 0,
+      "mlp": 0,
+      "expertSplit": 0,
+      "expertRep": 0,
+      "fp32Extra": 0
+    },
+    {
+      "id": "dspark_mtp",
+      "title": "DSpark Speculator (mtp.0..2, 3L × 128E)",
+      "dtype": "MXFP8+MXFP4",
+      "scope": "dspark",
+      "params": 14225362530,
+      "tensors": 2401,
+      "rep": 43387784,
+      "tp": 563769088,
+      "mlp": 106272000,
+      "dsparkExpertSplit": 56401920,
+      "expertSplit": 0,
+      "expertRep": 0,
+      "fp32Extra": 7882752
+    },
+    {
+      "id": "vision_vl",
+      "title": "Vision ViT (32L) + 2L MLP Aligner",
+      "dtype": "BF16",
+      "scope": "vision",
+      "params": 485268480,
+      "tensors": 266,
+      "rep": 1390592,
+      "tp": 969146368,
+      "mlp": 0,
+      "expertSplit": 0,
+      "expertRep": 0,
+      "fp32Extra": 0
+    }
+  ],
+  "kvRegimes": [
+    {
+      "id": "ascend_a5_packed",
+      "label": "vLLM-Ascend A5 Packed (950DT 4-Slot Pool)",
+      "blockTokens": 128,
+      "poolBytes": 462848,
+      "kvBytesPerToken": 3616,
+      "unpaddedBytesPerToken": 1038,
+      "slots": [
+        {
+          "slot": 0,
+          "owner": "L2 (C2) / SWA Ring / State Ring",
+          "rawBytes": 24832,
+          "swaBytes": 69632,
+          "stateRingBytes": 131072,
+          "allocBytes": 131072
+        },
+        {
+          "slot": 1,
+          "owner": "L8 (C2) / SWA Ring / State Ring",
+          "rawBytes": 24832,
+          "swaBytes": 69632,
+          "stateRingBytes": 131072,
+          "allocBytes": 131072
+        },
+        {
+          "slot": 2,
+          "owner": "L14 (C2) / SWA Ring / State Ring",
+          "rawBytes": 24832,
+          "swaBytes": 69632,
+          "stateRingBytes": 131072,
+          "allocBytes": 131072
+        },
+        {
+          "slot": 3,
+          "owner": "L20 (C1+Folded) / SWA Ring",
+          "rawBytes": 58368,
+          "swaBytes": 69632,
+          "stateRingBytes": 0,
+          "allocBytes": 69632
+        }
+      ],
+      "note": "mxfp4_bf16 320B MLA + 68B Indexer + L20 68B QSLI folded twin; 4-slot unified allocator aligns to CircularBufferSpec(32×1024×FP32=131,072B)."
+    },
+    {
+      "id": "ascend_a3_prod",
+      "label": "vLLM-Ascend A3 Production (54L → 13 Groups → 4 Slots)",
+      "blockTokens": 128,
+      "poolBytes": 540928,
+      "kvBytesPerToken": 4226,
+      "unpaddedBytesPerToken": 2065,
+      "slots": [
+        {
+          "slot": 0,
+          "owner": "Slot 0 (L2 C2 / SWA / State 131KB)",
+          "rawBytes": 41216,
+          "swaBytes": 131072,
+          "stateRingBytes": 131072,
+          "allocBytes": 131072
+        },
+        {
+          "slot": 1,
+          "owner": "Slot 1 (L8 C2 / SWA / State 131KB)",
+          "rawBytes": 41216,
+          "swaBytes": 131072,
+          "stateRingBytes": 131072,
+          "allocBytes": 131072
+        },
+        {
+          "slot": 2,
+          "owner": "Slot 2 (L14 C2 / SWA / State 131KB)",
+          "rawBytes": 41216,
+          "swaBytes": 131072,
+          "stateRingBytes": 131072,
+          "allocBytes": 131072
+        },
+        {
+          "slot": 3,
+          "owner": "Slot 3 (L20 C1 INT8 576B + FP16 Indexer)",
+          "rawBytes": 147712,
+          "swaBytes": 131072,
+          "stateRingBytes": 0,
+          "allocBytes": 147712
+        }
+      ],
+      "note": "51 target + 3 DSpark cache specs grouped as [8,3] + [4]×10 + [3] across 4 physical page slots (test_production_layout_matches_design)."
+    },
+    {
+      "id": "hf_sm100_890",
+      "label": "HF Reference / vLLM 0.34 SM100 (nvfp4_ds_mla 890 B/tok)",
+      "blockTokens": 128,
+      "poolBytes": 113920,
+      "kvBytesPerToken": 890,
+      "unpaddedBytesPerToken": 890,
+      "reqFixedBytes": 3379200,
+      "slots": [
+        {
+          "slot": 0,
+          "owner": "L2 C2 (288B FP4 MLA + 68B FP4 Indexer @ r=2)",
+          "rawBytes": 22784,
+          "swaBytes": 0,
+          "stateRingBytes": 0,
+          "allocBytes": 22784
+        },
+        {
+          "slot": 1,
+          "owner": "L8 C2 (288B FP4 MLA + 68B FP4 Indexer @ r=2)",
+          "rawBytes": 22784,
+          "swaBytes": 0,
+          "stateRingBytes": 0,
+          "allocBytes": 22784
+        },
+        {
+          "slot": 2,
+          "owner": "L14 C2 (288B FP4 MLA + 68B FP4 Indexer @ r=2)",
+          "rawBytes": 22784,
+          "swaBytes": 0,
+          "stateRingBytes": 0,
+          "allocBytes": 22784
+        },
+        {
+          "slot": 3,
+          "owner": "L20 C1 (288B FP4 MLA + 68B FP4 Indexer @ r=1)",
+          "rawBytes": 45568,
+          "swaBytes": 0,
+          "stateRingBytes": 0,
+          "allocBytes": 45568
+        }
+      ],
+      "note": "Exact 890 B/tok (0.8289 GiB / 1M tok) global slope + separate 40L × 160-slot × 528B SWA ring (3.22 MiB/req)."
+    },
+    {
+      "id": "vllm034_sm90_fp8",
+      "label": "vLLM 0.34 SM90 Hopper (fp8_ds_mla 1,790 B/tok)",
+      "blockTokens": 128,
+      "poolBytes": 229120,
+      "kvBytesPerToken": 1790,
+      "unpaddedBytesPerToken": 1790,
+      "reqFixedBytes": 3379200,
+      "slots": [
+        {
+          "slot": 0,
+          "owner": "L2 C2 (584B FP8 MLA + 132B FP8 Indexer @ r=2)",
+          "rawBytes": 45824,
+          "swaBytes": 0,
+          "stateRingBytes": 0,
+          "allocBytes": 45824
+        },
+        {
+          "slot": 1,
+          "owner": "L8 C2 (584B FP8 MLA + 132B FP8 Indexer @ r=2)",
+          "rawBytes": 45824,
+          "swaBytes": 0,
+          "stateRingBytes": 0,
+          "allocBytes": 45824
+        },
+        {
+          "slot": 2,
+          "owner": "L14 C2 (584B FP8 MLA + 132B FP8 Indexer @ r=2)",
+          "rawBytes": 45824,
+          "swaBytes": 0,
+          "stateRingBytes": 0,
+          "allocBytes": 45824
+        },
+        {
+          "slot": 3,
+          "owner": "L20 C1 (584B FP8 MLA + 132B FP8 Indexer @ r=1)",
+          "rawBytes": 91648,
+          "swaBytes": 0,
+          "stateRingBytes": 0,
+          "allocBytes": 91648
+        }
+      ],
+      "note": "Hopper fallback without native NVFP4 MLA: 584B FP8 compressed KV + 132B FP8 indexer = 1,790 B/tok."
+    }
+  ],
+  "devices": [
+    {
+      "id": "ascend-950dt-96g",
+      "label": "Ascend 950DT (A5) · 96 GiB × 8",
+      "arch": "ascend_a5",
+      "ranksPerNode": 8,
+      "memoryGiB": 96,
+      "usableGiB": 93.0,
+      "bf16": 500000000000000.0,
+      "fp8": 1000000000000000.0,
+      "fp4": 2000000000000000.0,
+      "fp32": 125000000000000.0,
+      "gp32": 45000000000000.0,
+      "memoryBandwidth": 4000000000000.0,
+      "computeEfficiency": 0.76,
+      "memoryEfficiency": 0.8,
+      "innerBandwidth": 392000000000.0,
+      "outerBandwidth": 100000000000.0,
+      "commLatency": 6.5e-06,
+      "mmaLaunch": 4.5e-06,
+      "gpLaunch": 2e-06
+    },
+    {
+      "id": "ascend-950dt-144g",
+      "label": "Ascend 950DT (A5) · 144 GiB × 8",
+      "arch": "ascend_a5",
+      "ranksPerNode": 8,
+      "memoryGiB": 144,
+      "usableGiB": 139.5,
+      "bf16": 500000000000000.0,
+      "fp8": 1000000000000000.0,
+      "fp4": 2000000000000000.0,
+      "fp32": 125000000000000.0,
+      "gp32": 45000000000000.0,
+      "memoryBandwidth": 4800000000000.0,
+      "computeEfficiency": 0.76,
+      "memoryEfficiency": 0.8,
+      "innerBandwidth": 392000000000.0,
+      "outerBandwidth": 100000000000.0,
+      "commLatency": 6.5e-06,
+      "mmaLaunch": 4.5e-06,
+      "gpLaunch": 2e-06
+    },
+    {
+      "id": "atlas-800-a3-64g",
+      "label": "Atlas 800 A3 (910C Die) · 64 GiB × 16",
+      "arch": "ascend_a3",
+      "ranksPerNode": 16,
+      "memoryGiB": 64,
+      "usableGiB": 61.0,
+      "bf16": 376000000000000.0,
+      "fp8": 752000000000000.0,
+      "fp4": 752000000000000.0,
+      "fp32": 94000000000000.0,
+      "gp32": 32000000000000.0,
+      "memoryBandwidth": 1600000000000.0,
+      "computeEfficiency": 0.72,
+      "memoryEfficiency": 0.78,
+      "innerBandwidth": 392000000000.0,
+      "outerBandwidth": 50000000000.0,
+      "commLatency": 7.5e-06,
+      "mmaLaunch": 5.5e-06,
+      "gpLaunch": 2.5e-06
+    },
+    {
+      "id": "atlas-800-a2-64g",
+      "label": "Atlas 800 A2 (910B) · 64 GiB × 8",
+      "arch": "ascend_a2",
+      "ranksPerNode": 8,
+      "memoryGiB": 64,
+      "usableGiB": 61.0,
+      "bf16": 352000000000000.0,
+      "fp8": 704000000000000.0,
+      "fp4": 704000000000000.0,
+      "fp32": 88000000000000.0,
+      "gp32": 28000000000000.0,
+      "memoryBandwidth": 1600000000000.0,
+      "computeEfficiency": 0.7,
+      "memoryEfficiency": 0.76,
+      "innerBandwidth": 196000000000.0,
+      "outerBandwidth": 25000000000.0,
+      "commLatency": 9e-06,
+      "mmaLaunch": 6e-06,
+      "gpLaunch": 2.8e-06
+    },
+    {
+      "id": "nvidia-b200-192g",
+      "label": "NVIDIA B200 (SM100) · 192 GiB × 8",
+      "arch": "sm100",
+      "ranksPerNode": 8,
+      "memoryGiB": 192,
+      "usableGiB": 188.0,
+      "bf16": 2250000000000000.0,
+      "fp8": 4500000000000000.0,
+      "fp4": 9000000000000000.0,
+      "fp32": 80000000000000.0,
+      "gp32": 65000000000000.0,
+      "memoryBandwidth": 8000000000000.0,
+      "computeEfficiency": 0.75,
+      "memoryEfficiency": 0.82,
+      "innerBandwidth": 900000000000.0,
+      "outerBandwidth": 50000000000.0,
+      "commLatency": 4e-06,
+      "mmaLaunch": 3.2e-06,
+      "gpLaunch": 1.5e-06
+    },
+    {
+      "id": "nvidia-h200-141g",
+      "label": "NVIDIA H200 (SM90) · 141 GiB × 8",
+      "arch": "sm90",
+      "ranksPerNode": 8,
+      "memoryGiB": 141,
+      "usableGiB": 138.0,
+      "bf16": 989000000000000.0,
+      "fp8": 1979000000000000.0,
+      "fp4": 1979000000000000.0,
+      "fp32": 67000000000000.0,
+      "gp32": 50000000000000.0,
+      "memoryBandwidth": 4800000000000.0,
+      "computeEfficiency": 0.74,
+      "memoryEfficiency": 0.82,
+      "innerBandwidth": 450000000000.0,
+      "outerBandwidth": 50000000000.0,
+      "commLatency": 4.5e-06,
+      "mmaLaunch": 3.5e-06,
+      "gpLaunch": 1.6e-06
+    }
+  ],
+  "presets": [
+    {
+      "id": "a5_1p1d",
+      "label": "950DT (A5) 官方 1P1D · DP8/EP8 + DSpark-5",
+      "p": {
+        "hw": "ascend-950dt-96g",
+        "nodes": 1,
+        "tp": 1,
+        "pcp": 1,
+        "ep": 8
+      },
+      "d": {
+        "hw": "ascend-950dt-96g",
+        "nodes": 1,
+        "tp": 1,
+        "pcp": 1,
+        "ep": 8
+      },
+      "kvRegime": "ascend_a5_packed",
+      "quant": "mxfp",
+      "cedReplay": true,
+      "decodeMode": "mtp",
+      "acceptRatio": 3.8
+    },
+    {
+      "id": "a3_1p1d_w4a8",
+      "label": "Atlas 800 A3 1P1D · DP4·PCP4 + DP16 (W4A8)",
+      "p": {
+        "hw": "atlas-800-a3-64g",
+        "nodes": 1,
+        "tp": 1,
+        "pcp": 4,
+        "ep": 16
+      },
+      "d": {
+        "hw": "atlas-800-a3-64g",
+        "nodes": 1,
+        "tp": 1,
+        "pcp": 1,
+        "ep": 16
+      },
+      "kvRegime": "ascend_a3_prod",
+      "quant": "w4a8",
+      "cedReplay": true,
+      "decodeMode": "mtp",
+      "acceptRatio": 3.6
+    },
+    {
+      "id": "a3_supernode_w8a8",
+      "label": "A3 64卡超节点实测拓扑 · 3P(DP4·TP4) + 1D(DP8·TP2)",
+      "p": {
+        "hw": "atlas-800-a3-64g",
+        "nodes": 3,
+        "tp": 4,
+        "pcp": 1,
+        "ep": 16
+      },
+      "d": {
+        "hw": "atlas-800-a3-64g",
+        "nodes": 1,
+        "tp": 2,
+        "pcp": 1,
+        "ep": 16
+      },
+      "kvRegime": "ascend_a3_prod",
+      "quant": "w8a8",
+      "cedReplay": true,
+      "decodeMode": "ar",
+      "acceptRatio": 1.0
+    },
+    {
+      "id": "b200_1p1d",
+      "label": "NVIDIA B200 (SM100) · vLLM 0.34 nvfp4_ds_mla",
+      "p": {
+        "hw": "nvidia-b200-192g",
+        "nodes": 1,
+        "tp": 1,
+        "pcp": 1,
+        "ep": 8
+      },
+      "d": {
+        "hw": "nvidia-b200-192g",
+        "nodes": 1,
+        "tp": 1,
+        "pcp": 1,
+        "ep": 8
+      },
+      "kvRegime": "hf_sm100_890",
+      "quant": "mxfp",
+      "cedReplay": true,
+      "decodeMode": "mtp",
+      "acceptRatio": 3.8
+    }
+  ]
+}

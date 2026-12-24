@@ -1,0 +1,5 @@
+regime_id,label,block_tokens,pool_bytes,bytes_per_token,unpadded_bytes_per_token
+ascend_a5_packed,vLLM-Ascend A5 Packed (950DT 4-Slot Pool),128,462848,3616,1038
+ascend_a3_prod,vLLM-Ascend A3 Production (54L → 13 Groups → 4 Slots),128,540928,4226,2065
+hf_sm100_890,HF Reference / vLLM 0.34 SM100 (nvfp4_ds_mla 890 B/tok),128,113920,890,890
+vllm034_sm90_fp8,"vLLM 0.34 SM90 Hopper (fp8_ds_mla 1,790 B/tok)",128,229120,1790,1790

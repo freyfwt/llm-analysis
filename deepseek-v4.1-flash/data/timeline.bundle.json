@@ -1,0 +1,311 @@
+{
+  "authority": "analytic_code_audited_schedule",
+  "lanesAscend": [
+    "AIC·MTE2 (HBM→L1)",
+    "AIC·MTE1 (L1→L0)",
+    "AIC·Cube (MMA)",
+    "AIC·FIX (L0C→UB/HBM)",
+    "AIV·MTE2 (Gather)",
+    "AIV·Vector (SIMD)",
+    "AIV·MTE3 (Store/MC2)"
+  ],
+  "lanesSm100": [
+    "TMA·Global→SMEM",
+    "LDSM/TMEM Load",
+    "TCGEN05·MMA (FP4/FP8)",
+    "Epilogue·TMEM→Reg",
+    "Async·Gather/UVA",
+    "CUDA·SFU/SIMD",
+    "NVLink/IB·AllToAll"
+  ],
+  "kernels": [
+    {
+      "id": "csa2_qsmla",
+      "title": "_multistream_qkv + QSLI + 双分支 QSMLA",
+      "totalUs": 320,
+      "summary": "AIC 执行 wq_a/wq_b 与 Top-512 稀疏 MLA 矩阵乘，AIV 并行执行 RoPE、QSLI 16K 候选打分及 SWA/Long LSE 融合。",
+      "spans": [
+        {
+          "lane": 0,
+          "s": 0,
+          "e": 58,
+          "c": "#58aaff",
+          "name": "Load wq_a/wkv MXFP8",
+          "detail": "HBM→L1 双缓冲预取 wq_a[1280,5120] + wkv[576,5120]"
+        },
+        {
+          "lane": 1,
+          "s": 12,
+          "e": 70,
+          "c": "#36d8d2",
+          "name": "Unpack UE8M0→L0A/B",
+          "detail": "32×32 块指数缩放解包至 L0"
+        },
+        {
+          "lane": 2,
+          "s": 22,
+          "e": 96,
+          "c": "#ff73aa",
+          "name": "Cube GEMM wq_a+wq_b",
+          "detail": "计算 Q[64,512] 与 q_lora[1280]"
+        },
+        {
+          "lane": 4,
+          "s": 48,
+          "e": 132,
+          "c": "#ffc066",
+          "name": "Gather Folded K_idx",
+          "detail": "读取 L20 2048×8 折叠候选块 (68B/row)"
+        },
+        {
+          "lane": 5,
+          "s": 62,
+          "e": 156,
+          "c": "#62d993",
+          "name": "RoPE + QSLI Top-512",
+          "detail": "ReLU 点积打分选出 512 个精确 KV 槽位"
+        },
+        {
+          "lane": 0,
+          "s": 148,
+          "e": 236,
+          "c": "#58aaff",
+          "name": "Gather 512 Long KV",
+          "detail": "按 topk_512 异步搬运 mxfp4_bf16 压缩 KV (320B/row)"
+        },
+        {
+          "lane": 2,
+          "s": 162,
+          "e": 274,
+          "c": "#ff73aa",
+          "name": "SWA-128 + QSMLA Cube",
+          "detail": "SWA 窗口与 512 稀疏槽位 BMM 并发流水"
+        },
+        {
+          "lane": 3,
+          "s": 244,
+          "e": 292,
+          "c": "#a77bff",
+          "name": "FIX Dequant O_swa/long",
+          "detail": "累加器写回 UB 等待 LSE 指数归约"
+        },
+        {
+          "lane": 5,
+          "s": 260,
+          "e": 308,
+          "c": "#62d993",
+          "name": "Merge LSE(SWA, Long)",
+          "detail": "按 log-sum-exp 精确合并局部窗口与远距上下文"
+        },
+        {
+          "lane": 6,
+          "s": 288,
+          "e": 320,
+          "c": "#36d8d2",
+          "name": "Store O_merged BF16",
+          "detail": "输出至 Group-LoRA wo_a (o_groups=8)"
+        }
+      ]
+    },
+    {
+      "id": "delayed_mhc",
+      "title": "Single-Pass Delayed mHC (Sinkhorn-20 FP32)",
+      "totalUs": 180,
+      "summary": "单趟融合：利用上一子层预计算的 pre_mix 折叠输入，同时在 AIC/AIV 上并发完成下一子层 20 轮 Sinkhorn 双随机矩阵归一化。",
+      "spans": [
+        {
+          "lane": 0,
+          "s": 0,
+          "e": 42,
+          "c": "#58aaff",
+          "name": "Load h[4,5120] + hc_fn",
+          "detail": "读取 20,480 维流形状态与 FP32 投影矩阵 [24,20480]"
+        },
+        {
+          "lane": 1,
+          "s": 10,
+          "e": 48,
+          "c": "#36d8d2",
+          "name": "L1→L0 FP32/BF16",
+          "detail": "加载 hc_fn 分块至 Cube"
+        },
+        {
+          "lane": 2,
+          "s": 18,
+          "e": 76,
+          "c": "#ff73aa",
+          "name": "Linear [20480→24]",
+          "detail": "一次 GEMV/GEMM 同时产出 pre(4)+post(4)+comb(16)"
+        },
+        {
+          "lane": 3,
+          "s": 64,
+          "e": 90,
+          "c": "#a77bff",
+          "name": "FIX FP32 Logits→UB",
+          "detail": "写回 24 维混合原始系数"
+        },
+        {
+          "lane": 5,
+          "s": 30,
+          "e": 148,
+          "c": "#62d993",
+          "name": "Collapse + Sinkhorn×20",
+          "detail": "先融合上一子层残差，再对 4×4 矩阵做 20 次行/列归一化"
+        },
+        {
+          "lane": 6,
+          "s": 136,
+          "e": 180,
+          "c": "#ffc066",
+          "name": "Store h' + next_pre",
+          "detail": "输出更新后 4 分支流形与下一子层折叠权重"
+        }
+      ]
+    },
+    {
+      "id": "engram_uva_gate",
+      "title": "Engram Shared UVA / BM GVA + Triton Gate",
+      "totalUs": 240,
+      "summary": "L1/L14 通过页表共享 (/dev/shm 或 MemFabric BM GVA) 零拷贝收集 24 个素数哈希桶，并与 wkv 投影及 Triton 归一化点积门控流水衔接。",
+      "spans": [
+        {
+          "lane": 4,
+          "s": 0,
+          "e": 96,
+          "c": "#a77bff",
+          "name": "UVA Gather 24×256 MXFP8",
+          "detail": "跨 PCIe/UB GVA 直接拉取 24 个哈希行 (每 token 6.4 KB)"
+        },
+        {
+          "lane": 5,
+          "s": 24,
+          "e": 112,
+          "c": "#62d993",
+          "name": "UE8M0 Dequant [6144]",
+          "detail": "AIV 解包 MXFP8 表项为 BF16 拼接向量 e_cat"
+        },
+        {
+          "lane": 0,
+          "s": 50,
+          "e": 124,
+          "c": "#58aaff",
+          "name": "Load engram.wkv MXFP8",
+          "detail": "预取 wkv[25600,6144] 权重块"
+        },
+        {
+          "lane": 2,
+          "s": 88,
+          "e": 182,
+          "c": "#ff73aa",
+          "name": "Cube GEMM [6144→25600]",
+          "detail": "生成 4 分支 K/V 调制向量"
+        },
+        {
+          "lane": 3,
+          "s": 164,
+          "e": 202,
+          "c": "#36d8d2",
+          "name": "FIX Write K/V→UB",
+          "detail": "传送至 AIV 执行门控融合"
+        },
+        {
+          "lane": 5,
+          "s": 176,
+          "e": 224,
+          "c": "#ffc066",
+          "name": "Triton SignedSqrt Gate",
+          "detail": "计算 sgn(q·k)sqrt(|q·k|+eps) Sigmoid 门控并累加"
+        },
+        {
+          "lane": 6,
+          "s": 210,
+          "e": 240,
+          "c": "#62d993",
+          "name": "Store h_engram [4,5120]",
+          "detail": "写回增强后的 4 分支残差流"
+        }
+      ]
+    },
+    {
+      "id": "megamoe_dualstream",
+      "title": "MegaMoE MXFP4 + 共享专家 + Fused MC2 双流",
+      "totalUs": 420,
+      "summary": "利用共享专家 Cube 计算掩盖 EP Dispatch 通信延迟，路由专家采用 MXFP4 解包 + SwiGLU [-10,10] 限幅并与 Combine 流水重叠。",
+      "spans": [
+        {
+          "lane": 5,
+          "s": 0,
+          "e": 46,
+          "c": "#ffc066",
+          "name": "SqrtSoftplus Top-6",
+          "detail": "NoAux-TC 选出 6 个路由专家并量化输入为 MXFP8"
+        },
+        {
+          "lane": 6,
+          "s": 38,
+          "e": 142,
+          "c": "#a77bff",
+          "name": "MC2 Dispatch AllToAll",
+          "detail": "HCCS/RoCE 分发 token 至目标 EP 卡 (含 EPLB 冗余路由)"
+        },
+        {
+          "lane": 0,
+          "s": 34,
+          "e": 110,
+          "c": "#36d8d2",
+          "name": "Load Shared w1/w2/w3",
+          "detail": "在 Dispatch 通信窗口并发加载共享专家权重"
+        },
+        {
+          "lane": 2,
+          "s": 52,
+          "e": 148,
+          "c": "#36d8d2",
+          "name": "Shared Expert MXFP8",
+          "detail": "Cube 双流并发完成共享专家前向，零空闲等待"
+        },
+        {
+          "lane": 0,
+          "s": 124,
+          "e": 268,
+          "c": "#58aaff",
+          "name": "Stream Routed MXFP4",
+          "detail": "按活跃专家双缓冲读取 w1/w3/w2 MXFP4 + UE8M0"
+        },
+        {
+          "lane": 1,
+          "s": 138,
+          "e": 284,
+          "c": "#7be3ff",
+          "name": "Unpack E2M1×2→L0B",
+          "detail": "硬件/微码级解包 4-bit 专家权重"
+        },
+        {
+          "lane": 2,
+          "s": 152,
+          "e": 336,
+          "c": "#ff73aa",
+          "name": "GroupedMatmul w13+w2",
+          "detail": "384/EP 本地专家分组矩阵乘"
+        },
+        {
+          "lane": 5,
+          "s": 230,
+          "e": 354,
+          "c": "#62d993",
+          "name": "SwiGLU Clamp [-10,10]",
+          "detail": "gate≤10, up∈[-10,10] 防溢出截断"
+        },
+        {
+          "lane": 6,
+          "s": 324,
+          "e": 420,
+          "c": "#a77bff",
+          "name": "MC2 Combine + Sum y_sh",
+          "detail": "归约路由专家输出并与共享专家结果相加"
+        }
+      ]
+    }
+  ]
+}
